@@ -1,0 +1,11 @@
+[
+  {"courseId": "SE2230", "prerequisiteCourseId": "SE1105"},
+  {"courseId": "SE3355", "prerequisiteCourseId": "SE1105"},
+  {"courseId": "SE3380", "prerequisiteCourseId": "SE1105"},
+  {"courseId": "SE4402", "prerequisiteCourseId": "SE2230"},
+  {"courseId": "SE4458", "prerequisiteCourseId": "SE2230"},
+  {"courseId": "SE4470", "prerequisiteCourseId": "SE2230"},
+  {"courseId": "SE4470", "prerequisiteCourseId": "MATH2261"},
+  {"courseId": "SE4480", "prerequisiteCourseId": "SE2230"},
+  {"courseId": "SE4910", "prerequisiteCourseId": "SE2230"}
+]

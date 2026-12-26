@@ -1,0 +1,13 @@
+{
+  "Name": "se4458-registration-registration-report",
+  "Description": "Start the reporting workflow at regular intervals",
+  "ScheduleExpression": "rate(5 minutes)",
+  "State": "ENABLED",
+  "FlexibleTimeWindow": { "Mode": "OFF" },
+  "Target": {
+    "Arn": "<ReportingWorkflowArn>",
+    "RoleArn": "<ReportSchedulerRoleArn>",
+    "Input": "{\"semester\": \"2026-FALL\", \"lookbackMinutes\": 0, \"scheduledTime\": \"<aws.scheduler.scheduled-time>\"}",
+    "RetryPolicy": { "MaximumRetryAttempts": 5, "MaximumEventAgeInSeconds": 300 }
+  }
+}

@@ -1,0 +1,19 @@
+# secrets / credentials
+.env
+.env.*
+*.pem
+.aws/
+credentials*
+# python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+# build output
+.build/
+packaged*.yaml
+# local tools
+.DS_Store
+.localstack/
+*.mp4
+*.mov

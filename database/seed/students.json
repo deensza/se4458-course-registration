@@ -1,0 +1,19 @@
+[
+  {"studentId": "STU-101", "name": "Ada Yildirim", "eligibilityStatus": "ELIGIBLE", "tuitionStatus": "PAID", "maxCredits": 20},
+  {"studentId": "STU-102", "name": "Baran Tekin", "eligibilityStatus": "INACTIVE", "tuitionStatus": "PAID", "maxCredits": 20},
+  {"studentId": "STU-103", "name": "Cansu Aral", "eligibilityStatus": "ELIGIBLE", "tuitionStatus": "OUTSTANDING", "maxCredits": 20},
+  {"studentId": "STU-104", "name": "Deniz Ucar", "eligibilityStatus": "ELIGIBLE", "tuitionStatus": "PAID", "maxCredits": 20},
+  {"studentId": "STU-105", "name": "Efe Soylu", "eligibilityStatus": "ELIGIBLE", "tuitionStatus": "PAID", "maxCredits": 20},
+  {"studentId": "STU-106", "name": "Feray Onat", "eligibilityStatus": "ELIGIBLE", "tuitionStatus": "PAID", "maxCredits": 20},
+  {"studentId": "STU-107", "name": "Gokce Sezer", "eligibilityStatus": "ELIGIBLE", "tuitionStatus": "PAID", "maxCredits": 20},
+  {"studentId": "STU-108", "name": "Hakan Bulut", "eligibilityStatus": "ELIGIBLE", "tuitionStatus": "PAID", "maxCredits": 12},
+  {"studentId": "STU-109", "name": "Irem Dalkilic", "eligibilityStatus": "ELIGIBLE", "tuitionStatus": "PAID", "maxCredits": 20},
+  {"studentId": "STU-110", "name": "Jale Ersoy", "eligibilityStatus": "ELIGIBLE", "tuitionStatus": "PAID", "maxCredits": 20},
+  {"studentId": "STU-111", "name": "Kaan Ozturk", "eligibilityStatus": "ELIGIBLE", "tuitionStatus": "PAID", "maxCredits": 20},
+  {"studentId": "STU-112", "name": "Lale Gunes", "eligibilityStatus": "ELIGIBLE", "tuitionStatus": "PAID", "maxCredits": 20},
+  {"studentId": "STU-113", "name": "Mete Korkmaz", "eligibilityStatus": "ELIGIBLE", "tuitionStatus": "PAID", "maxCredits": 20},
+  {"studentId": "STU-114", "name": "Nil Aksoy", "eligibilityStatus": "ELIGIBLE", "tuitionStatus": "PAID", "maxCredits": 20},
+  {"studentId": "STU-115", "name": "Okan Tuna", "eligibilityStatus": "ELIGIBLE", "tuitionStatus": "PAID", "maxCredits": 8},
+  {"studentId": "STU-901", "name": "Pelin Sari", "eligibilityStatus": "ELIGIBLE", "tuitionStatus": "PAID", "maxCredits": 20},
+  {"studentId": "STU-902", "name": "Rana Koc", "eligibilityStatus": "ELIGIBLE", "tuitionStatus": "PAID", "maxCredits": 20}
+]

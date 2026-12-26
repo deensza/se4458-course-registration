@@ -1,0 +1,203 @@
+{
+  "Comment": "Scheduled reporting workflow, started by EventBridge Scheduler.",
+  "StartAt": "Summarise",
+  "TimeoutSeconds": 240,
+  "States": {
+    "Summarise": {
+      "Type": "Parallel",
+      "Comment": "Both summaries read different tables and are independent.",
+      "Branches": [
+        {
+          "StartAt": "SummariseRequests",
+          "States": {
+            "SummariseRequests": {
+              "Type": "Task",
+              "Comment": "Count the requests of the reporting period by status.",
+              "Resource": "arn:aws:states:::lambda:invoke",
+              "Parameters": {
+                "FunctionName": "${SummariseRequestsFunctionArn}",
+                "Payload": {
+                  "semester.$": "$.semester",
+                  "scheduledTime.$": "$.scheduledTime",
+                  "lookbackMinutes.$": "$.lookbackMinutes"
+                }
+              },
+              "ResultSelector": {
+                "periodStart.$": "$.Payload.periodStart",
+                "periodEnd.$": "$.Payload.periodEnd",
+                "totalProcessedRequests.$": "$.Payload.totalProcessedRequests",
+                "fullyApprovedRequests.$": "$.Payload.fullyApprovedRequests",
+                "partiallyApprovedRequests.$": "$.Payload.partiallyApprovedRequests",
+                "rejectedRequests.$": "$.Payload.rejectedRequests",
+                "technicallyFailedRequests.$": "$.Payload.technicallyFailedRequests",
+                "ignoredDuplicateUploads.$": "$.Payload.ignoredDuplicateUploads"
+              },
+              "TimeoutSeconds": 20,
+              "Retry": [
+                {
+                  "ErrorEquals": [
+                    "Lambda.TooManyRequestsException"
+                  ],
+                  "IntervalSeconds": 3,
+                  "MaxAttempts": 6,
+                  "BackoffRate": 2,
+                  "MaxDelaySeconds": 45,
+                  "JitterStrategy": "FULL"
+                },
+                {
+                  "ErrorEquals": [
+                    "TransientServiceError",
+                    "Lambda.ServiceException",
+                    "Lambda.AWSLambdaException",
+                    "Lambda.SdkClientException",
+                    "Lambda.Unknown",
+                    "Sandbox.Timedout",
+                    "States.Timeout"
+                  ],
+                  "IntervalSeconds": 2,
+                  "MaxAttempts": 3,
+                  "BackoffRate": 2,
+                  "MaxDelaySeconds": 20,
+                  "JitterStrategy": "FULL"
+                }
+              ],
+              "End": true
+            }
+          }
+        },
+        {
+          "StartAt": "SummariseSections",
+          "States": {
+            "SummariseSections": {
+              "Type": "Task",
+              "Comment": "Compute enrolment and occupancy per course section.",
+              "Resource": "arn:aws:states:::lambda:invoke",
+              "Parameters": {
+                "FunctionName": "${SummariseSectionsFunctionArn}",
+                "Payload": {
+                  "semester.$": "$.semester"
+                }
+              },
+              "ResultSelector": {
+                "sections.$": "$.Payload.sections",
+                "fullSections.$": "$.Payload.fullSections"
+              },
+              "TimeoutSeconds": 20,
+              "Retry": [
+                {
+                  "ErrorEquals": [
+                    "Lambda.TooManyRequestsException"
+                  ],
+                  "IntervalSeconds": 3,
+                  "MaxAttempts": 6,
+                  "BackoffRate": 2,
+                  "MaxDelaySeconds": 45,
+                  "JitterStrategy": "FULL"
+                },
+                {
+                  "ErrorEquals": [
+                    "TransientServiceError",
+                    "Lambda.ServiceException",
+                    "Lambda.AWSLambdaException",
+                    "Lambda.SdkClientException",
+                    "Lambda.Unknown",
+                    "Sandbox.Timedout",
+                    "States.Timeout"
+                  ],
+                  "IntervalSeconds": 2,
+                  "MaxAttempts": 3,
+                  "BackoffRate": 2,
+                  "MaxDelaySeconds": 20,
+                  "JitterStrategy": "FULL"
+                }
+              ],
+              "End": true
+            }
+          }
+        }
+      ],
+      "ResultSelector": {
+        "requests.$": "$[0]",
+        "sections.$": "$[1]"
+      },
+      "ResultPath": "$.summary",
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "ReportFailed"
+        }
+      ],
+      "Next": "StoreReport"
+    },
+    "StoreReport": {
+      "Type": "Task",
+      "Comment": "Write the report to the reports bucket.",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "${StoreReportFunctionArn}",
+        "Payload": {
+          "semester.$": "$.semester",
+          "scheduledTime.$": "$.scheduledTime",
+          "requests.$": "$.summary.requests",
+          "sections.$": "$.summary.sections"
+        }
+      },
+      "ResultSelector": {
+        "bucket.$": "$.Payload.bucket",
+        "key.$": "$.Payload.key"
+      },
+      "TimeoutSeconds": 20,
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.TooManyRequestsException"
+          ],
+          "IntervalSeconds": 3,
+          "MaxAttempts": 6,
+          "BackoffRate": 2,
+          "MaxDelaySeconds": 45,
+          "JitterStrategy": "FULL"
+        },
+        {
+          "ErrorEquals": [
+            "TransientServiceError",
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException",
+            "Lambda.Unknown",
+            "Sandbox.Timedout",
+            "States.Timeout"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 3,
+          "BackoffRate": 2,
+          "MaxDelaySeconds": 20,
+          "JitterStrategy": "FULL"
+        }
+      ],
+      "ResultPath": "$.report",
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "ReportFailed"
+        }
+      ],
+      "Next": "ReportStored"
+    },
+    "ReportStored": {
+      "Type": "Succeed",
+      "OutputPath": "$.report"
+    },
+    "ReportFailed": {
+      "Type": "Fail",
+      "ErrorPath": "$.error.Error",
+      "CausePath": "$.error.Cause"
+    }
+  }
+}

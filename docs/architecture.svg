@@ -1,0 +1,161 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1480 960" width="1480" height="960" font-family="Helvetica, Arial, sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#44505c"/></marker></defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="30" y="38" font-size="22" fill="#1f2933" text-anchor="start" font-weight="bold">Serverless University Course Registration System</text>
+<rect x="30" y="80" width="190" height="56" rx="7" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.6"/>
+<text x="125.0" y="105.0" font-size="14" fill="#1f2933" text-anchor="middle" font-weight="bold">Student / test script</text>
+<text x="125.0" y="121.0" font-size="12" fill="#44505c" text-anchor="middle">uploads request.json</text>
+<rect x="30" y="190" width="190" height="72" rx="7" fill="#e6f4ea" stroke="#2e7d32" stroke-width="1.6"/>
+<text x="125.0" y="215.0" font-size="14" fill="#1f2933" text-anchor="middle" font-weight="bold">S3: registrations</text>
+<text x="125.0" y="231.0" font-size="12" fill="#44505c" text-anchor="middle">incoming/*.json</text>
+<text x="125.0" y="247.0" font-size="12" fill="#44505c" text-anchor="middle">versioned</text>
+<rect x="30" y="316" width="190" height="86" rx="7" fill="#fce4ef" stroke="#b8256e" stroke-width="1.6"/>
+<text x="125.0" y="348.0" font-size="14" fill="#1f2933" text-anchor="middle" font-weight="bold">EventBridge rule</text>
+<text x="125.0" y="364.0" font-size="12" fill="#44505c" text-anchor="middle">Object Created +</text>
+<text x="125.0" y="380.0" font-size="12" fill="#44505c" text-anchor="middle">bucket + incoming/*.json</text>
+<rect x="30" y="456" width="190" height="56" rx="7" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.6"/>
+<text x="125.0" y="481.0" font-size="14" fill="#1f2933" text-anchor="middle" font-weight="bold">SQS dead-letter queue</text>
+<text x="125.0" y="497.0" font-size="12" fill="#44505c" text-anchor="middle">events that cannot start</text>
+<polyline points="125,136 125,190" fill="none" stroke="#44505c" stroke-width="1.6" marker-end="url(#a)"/>
+<polyline points="125,262 125,316" fill="none" stroke="#44505c" stroke-width="1.6" marker-end="url(#a)"/>
+<polyline points="125,402 125,456" fill="none" stroke="#44505c" stroke-width="1.6" marker-end="url(#a)" stroke-dasharray="5 4"/>
+<rect x="270" y="60" width="850" height="600" rx="10" fill="#faf6fe" stroke="#7a3fb0" stroke-width="1.6" />
+<text x="284" y="82" font-size="14" fill="#7a3fb0" text-anchor="start" font-weight="bold">Step Functions: registration workflow (Standard)</text>
+<polyline points="220,350 245,350 245,130 290,130" fill="none" stroke="#44505c" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="290" y="100" width="150" height="60" rx="7" fill="#fff1e0" stroke="#d9730d" stroke-width="1.6"/>
+<text x="365.0" y="127.0" font-size="14" fill="#1f2933" text-anchor="middle" font-weight="bold">LoadRequest</text>
+<text x="365.0" y="143.0" font-size="12" fill="#44505c" text-anchor="middle">read + validate</text>
+<rect x="480" y="100" width="150" height="60" rx="7" fill="#fff1e0" stroke="#d9730d" stroke-width="1.6"/>
+<text x="555.0" y="127.0" font-size="14" fill="#1f2933" text-anchor="middle" font-weight="bold">ClaimRequest</text>
+<text x="555.0" y="143.0" font-size="12" fill="#44505c" text-anchor="middle">one owner per ID</text>
+<rect x="690" y="100" width="170" height="60" rx="7" fill="#ffffff" stroke="#7a3fb0" stroke-width="1.6"/>
+<text x="775.0" y="127.0" font-size="14" fill="#1f2933" text-anchor="middle" font-weight="bold">Choice</text>
+<text x="775.0" y="143.0" font-size="12" fill="#44505c" text-anchor="middle">duplicate / invalid / new</text>
+<rect x="930" y="100" width="170" height="60" rx="7" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.6"/>
+<text x="1015.0" y="127.0" font-size="14" fill="#1f2933" text-anchor="middle" font-weight="bold">DuplicateIgnored</text>
+<text x="1015.0" y="143.0" font-size="12" fill="#44505c" text-anchor="middle">nothing changes</text>
+<polyline points="440,130 480,130" fill="none" stroke="#44505c" stroke-width="1.6" marker-end="url(#a)"/>
+<polyline points="630,130 690,130" fill="none" stroke="#44505c" stroke-width="1.6" marker-end="url(#a)"/>
+<polyline points="860,130 930,130" fill="none" stroke="#44505c" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="895" y="122" font-size="12" fill="#44505c" text-anchor="middle">duplicate</text>
+<rect x="290" y="200" width="350" height="110" rx="10" fill="#fff" stroke="#7a3fb0" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="304" y="222" font-size="14" fill="#7a3fb0" text-anchor="start" font-weight="bold">Parallel: student checks</text>
+<rect x="305" y="235" width="155" height="58" rx="7" fill="#fff1e0" stroke="#d9730d" stroke-width="1.6"/>
+<text x="382.5" y="269.0" font-size="14" fill="#1f2933" text-anchor="middle" font-weight="bold">CheckEligibility</text>
+<rect x="470" y="235" width="155" height="58" rx="7" fill="#fff1e0" stroke="#d9730d" stroke-width="1.6"/>
+<text x="547.5" y="269.0" font-size="14" fill="#1f2933" text-anchor="middle" font-weight="bold">CheckTuition</text>
+<polyline points="735,160 735,180 465,180 465,200" fill="none" stroke="#44505c" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="600" y="174" font-size="12" fill="#44505c" text-anchor="middle">new</text>
+<rect x="690" y="225" width="170" height="60" rx="7" fill="#ffffff" stroke="#7a3fb0" stroke-width="1.6"/>
+<text x="775.0" y="252.0" font-size="14" fill="#1f2933" text-anchor="middle" font-weight="bold">Choice</text>
+<text x="775.0" y="268.0" font-size="12" fill="#44505c" text-anchor="middle">student cleared?</text>
+<polyline points="640,255 690,255" fill="none" stroke="#44505c" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="290" y="345" width="350" height="120" rx="10" fill="#fff" stroke="#7a3fb0" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="304" y="367" font-size="14" fill="#7a3fb0" text-anchor="start" font-weight="bold">Map: every course, Parallel inside</text>
+<rect x="305" y="382" width="155" height="64" rx="7" fill="#fff1e0" stroke="#d9730d" stroke-width="1.6"/>
+<text x="382.5" y="419.0" font-size="14" fill="#1f2933" text-anchor="middle" font-weight="bold">CheckPrerequisites</text>
+<rect x="470" y="382" width="155" height="64" rx="7" fill="#fff1e0" stroke="#d9730d" stroke-width="1.6"/>
+<text x="547.5" y="411.0" font-size="14" fill="#1f2933" text-anchor="middle" font-weight="bold">CheckSection</text>
+<text x="547.5" y="427.0" font-size="12" fill="#44505c" text-anchor="middle">seats, timetable</text>
+<polyline points="775,285 775,325 465,325 465,345" fill="none" stroke="#44505c" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="600" y="319" font-size="12" fill="#44505c" text-anchor="middle">yes</text>
+<rect x="690" y="375" width="170" height="64" rx="7" fill="#fff1e0" stroke="#d9730d" stroke-width="1.6"/>
+<text x="775.0" y="404.0" font-size="14" fill="#1f2933" text-anchor="middle" font-weight="bold">PlanEnrolment</text>
+<text x="775.0" y="420.0" font-size="12" fill="#44505c" text-anchor="middle">conflicts + credit limit</text>
+<polyline points="640,407 690,407" fill="none" stroke="#44505c" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="690" y="500" width="170" height="64" rx="7" fill="#fff1e0" stroke="#d9730d" stroke-width="1.6"/>
+<text x="775.0" y="529.0" font-size="14" fill="#1f2933" text-anchor="middle" font-weight="bold">CommitEnrolment</text>
+<text x="775.0" y="545.0" font-size="12" fill="#44505c" text-anchor="middle">one transaction</text>
+<polyline points="775,439 775,500" fill="none" stroke="#44505c" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="822" y="474" font-size="12" fill="#44505c" text-anchor="middle">any course left</text>
+<polyline points="690,532 465,532 465,465" fill="none" stroke="#44505c" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="575" y="552" font-size="12" fill="#44505c" text-anchor="middle">data changed: evaluate again (5 tries)</text>
+<rect x="930" y="375" width="170" height="64" rx="7" fill="#fff1e0" stroke="#d9730d" stroke-width="1.6"/>
+<text x="1015.0" y="404.0" font-size="14" fill="#1f2933" text-anchor="middle" font-weight="bold">PersistResult</text>
+<text x="1015.0" y="420.0" font-size="12" fill="#44505c" text-anchor="middle">items + final status</text>
+<polyline points="860,407 930,407" fill="none" stroke="#44505c" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="895" y="399" font-size="12" fill="#44505c" text-anchor="middle">none</text>
+<polyline points="860,532 895,532 895,425 930,425" fill="none" stroke="#44505c" stroke-width="1.6" marker-end="url(#a)"/>
+<polyline points="860,255 1015,255 1015,375" fill="none" stroke="#44505c" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="935" y="247" font-size="12" fill="#44505c" text-anchor="middle">no: reject</text>
+<polyline points="830,160 830,195 1050,195 1050,375" fill="none" stroke="#44505c" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="945" y="189" font-size="12" fill="#44505c" text-anchor="middle">invalid: reject</text>
+<rect x="930" y="500" width="170" height="64" rx="7" fill="#fff1e0" stroke="#d9730d" stroke-width="1.6"/>
+<text x="1015.0" y="529.0" font-size="14" fill="#1f2933" text-anchor="middle" font-weight="bold">SendNotification</text>
+<text x="1015.0" y="545.0" font-size="12" fill="#44505c" text-anchor="middle">simulated</text>
+<polyline points="1015,439 1015,500" fill="none" stroke="#44505c" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="930" y="596" width="170" height="52" rx="7" fill="#ffffff" stroke="#7a3fb0" stroke-width="1.6"/>
+<text x="1015.0" y="619.0" font-size="14" fill="#1f2933" text-anchor="middle" font-weight="bold">Succeed</text>
+<text x="1015.0" y="635.0" font-size="12" fill="#44505c" text-anchor="middle">approved / partial / rejected</text>
+<polyline points="1015,564 1015,596" fill="none" stroke="#44505c" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="290" y="590" width="170" height="56" rx="7" fill="#fff1e0" stroke="#d9730d" stroke-width="1.6"/>
+<text x="375.0" y="615.0" font-size="14" fill="#1f2933" text-anchor="middle" font-weight="bold">RecordFailure</text>
+<text x="375.0" y="631.0" font-size="12" fill="#44505c" text-anchor="middle">Catch from any step</text>
+<rect x="500" y="590" width="150" height="56" rx="7" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.6"/>
+<text x="575.0" y="615.0" font-size="14" fill="#1f2933" text-anchor="middle" font-weight="bold">Fail</text>
+<text x="575.0" y="631.0" font-size="12" fill="#44505c" text-anchor="middle">RegistrationFailed</text>
+<polyline points="460,618 500,618" fill="none" stroke="#44505c" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="1165" y="60" width="285" height="600" rx="10" fill="#f5f9ff" stroke="#2458b3" stroke-width="1.6" />
+<text x="1179" y="82" font-size="14" fill="#2458b3" text-anchor="start" font-weight="bold">DynamoDB (on-demand)</text>
+<rect x="1182" y="96" width="251" height="56" rx="7" fill="#e5eefb" stroke="#2458b3" stroke-width="1.6"/>
+<text x="1307.5" y="121.0" font-size="14" fill="#1f2933" text-anchor="middle" font-weight="bold">Students</text>
+<text x="1307.5" y="137.0" font-size="12" fill="#44505c" text-anchor="middle">eligibility, tuition, max credits</text>
+<rect x="1182" y="165" width="251" height="56" rx="7" fill="#e5eefb" stroke="#2458b3" stroke-width="1.6"/>
+<text x="1307.5" y="190.0" font-size="14" fill="#1f2933" text-anchor="middle" font-weight="bold">Courses + Prerequisites</text>
+<text x="1307.5" y="206.0" font-size="12" fill="#44505c" text-anchor="middle">credits, required courses</text>
+<rect x="1182" y="234" width="251" height="56" rx="7" fill="#e5eefb" stroke="#2458b3" stroke-width="1.6"/>
+<text x="1307.5" y="259.0" font-size="14" fill="#1f2933" text-anchor="middle" font-weight="bold">AcademicHistory</text>
+<text x="1307.5" y="275.0" font-size="12" fill="#44505c" text-anchor="middle">completed courses</text>
+<rect x="1182" y="303" width="251" height="56" rx="7" fill="#e5eefb" stroke="#2458b3" stroke-width="1.6"/>
+<text x="1307.5" y="328.0" font-size="14" fill="#1f2933" text-anchor="middle" font-weight="bold">Sections</text>
+<text x="1307.5" y="344.0" font-size="12" fill="#44505c" text-anchor="middle">capacity, enrolledCount, timetable</text>
+<rect x="1182" y="372" width="251" height="56" rx="7" fill="#e5eefb" stroke="#2458b3" stroke-width="1.6"/>
+<text x="1307.5" y="397.0" font-size="14" fill="#1f2933" text-anchor="middle" font-weight="bold">Enrolments</text>
+<text x="1307.5" y="413.0" font-size="12" fill="#44505c" text-anchor="middle">one per student, term, course</text>
+<rect x="1182" y="441" width="251" height="56" rx="7" fill="#e5eefb" stroke="#2458b3" stroke-width="1.6"/>
+<text x="1307.5" y="466.0" font-size="14" fill="#1f2933" text-anchor="middle" font-weight="bold">TermLoads</text>
+<text x="1307.5" y="482.0" font-size="12" fill="#44505c" text-anchor="middle">registered credits, version</text>
+<rect x="1182" y="510" width="251" height="56" rx="7" fill="#e5eefb" stroke="#2458b3" stroke-width="1.6"/>
+<text x="1307.5" y="535.0" font-size="14" fill="#1f2933" text-anchor="middle" font-weight="bold">Requests + Items</text>
+<text x="1307.5" y="551.0" font-size="12" fill="#44505c" text-anchor="middle">status, reasons, duplicates</text>
+<rect x="1182" y="579" width="251" height="56" rx="7" fill="#e5eefb" stroke="#2458b3" stroke-width="1.6"/>
+<text x="1307.5" y="604.0" font-size="14" fill="#1f2933" text-anchor="middle" font-weight="bold">Notifications</text>
+<text x="1307.5" y="620.0" font-size="12" fill="#44505c" text-anchor="middle">simulated messages</text>
+<polyline points="1120,300 1165,300" fill="none" stroke="#44505c" stroke-width="1.6" marker-end="url(#a)"/>
+<polyline points="1165,330 1120,330" fill="none" stroke="#44505c" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="270" y="700" width="850" height="150" rx="10" fill="#faf6fe" stroke="#7a3fb0" stroke-width="1.6" />
+<text x="284" y="722" font-size="14" fill="#7a3fb0" text-anchor="start" font-weight="bold">Step Functions: reporting workflow (Standard)</text>
+<rect x="30" y="745" width="190" height="74" rx="7" fill="#fce4ef" stroke="#b8256e" stroke-width="1.6"/>
+<text x="125.0" y="779.0" font-size="14" fill="#1f2933" text-anchor="middle" font-weight="bold">EventBridge Scheduler</text>
+<text x="125.0" y="795.0" font-size="12" fill="#44505c" text-anchor="middle">rate(5 minutes)</text>
+<polyline points="220,782 290,782" fill="none" stroke="#44505c" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="290" y="732" width="400" height="104" rx="10" fill="#fff" stroke="#7a3fb0" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="304" y="754" font-size="14" fill="#7a3fb0" text-anchor="start" font-weight="bold">Parallel</text>
+<rect x="305" y="764" width="180" height="58" rx="7" fill="#fff1e0" stroke="#d9730d" stroke-width="1.6"/>
+<text x="395.0" y="798.0" font-size="14" fill="#1f2933" text-anchor="middle" font-weight="bold">SummariseRequests</text>
+<rect x="495" y="764" width="180" height="58" rx="7" fill="#fff1e0" stroke="#d9730d" stroke-width="1.6"/>
+<text x="585.0" y="798.0" font-size="14" fill="#1f2933" text-anchor="middle" font-weight="bold">SummariseSections</text>
+<rect x="760" y="752" width="160" height="60" rx="7" fill="#fff1e0" stroke="#d9730d" stroke-width="1.6"/>
+<text x="840.0" y="779.0" font-size="14" fill="#1f2933" text-anchor="middle" font-weight="bold">StoreReport</text>
+<text x="840.0" y="795.0" font-size="12" fill="#44505c" text-anchor="middle">builds JSON</text>
+<polyline points="690,782 760,782" fill="none" stroke="#44505c" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="1182" y="752" width="251" height="60" rx="7" fill="#e6f4ea" stroke="#2e7d32" stroke-width="1.6"/>
+<text x="1307.5" y="779.0" font-size="14" fill="#1f2933" text-anchor="middle" font-weight="bold">S3: reports</text>
+<text x="1307.5" y="795.0" font-size="12" fill="#44505c" text-anchor="middle">reports/&lt;semester&gt;/&lt;time&gt;.json</text>
+<polyline points="920,782 1182,782" fill="none" stroke="#44505c" stroke-width="1.6" marker-end="url(#a)"/>
+<polyline points="1300,660 1300,685 650,685 650,732" fill="none" stroke="#44505c" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="1150" y="679" font-size="12" fill="#44505c" text-anchor="middle">read</text>
+<rect x="270" y="880" width="850" height="50" rx="7" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.6"/>
+<text x="695.0" y="910.0" font-size="14" fill="#1f2933" text-anchor="middle" font-weight="bold">CloudWatch: execution logs, Lambda logs, dashboard, failure alarms</text>
+<polyline points="690,850 690,880" fill="none" stroke="#44505c" stroke-width="1.6" marker-end="url(#a)" stroke-dasharray="5 4"/>
+<rect x="700" y="26" width="14" height="14" rx="3" fill="#fff1e0" stroke="#d9730d"/>
+<text x="720" y="38" font-size="12" fill="#1f2933" text-anchor="start">Lambda function</text>
+<rect x="852" y="26" width="14" height="14" rx="3" fill="#ffffff" stroke="#7a3fb0"/>
+<text x="872" y="38" font-size="12" fill="#1f2933" text-anchor="start">Choice / end state</text>
+<rect x="1004" y="26" width="14" height="14" rx="3" fill="#fce4ef" stroke="#b8256e"/>
+<text x="1024" y="38" font-size="12" fill="#1f2933" text-anchor="start">Trigger</text>
+<rect x="1156" y="26" width="14" height="14" rx="3" fill="#e6f4ea" stroke="#2e7d32"/>
+<text x="1176" y="38" font-size="12" fill="#1f2933" text-anchor="start">S3 bucket</text>
+<rect x="1308" y="26" width="14" height="14" rx="3" fill="#e5eefb" stroke="#2458b3"/>
+<text x="1328" y="38" font-size="12" fill="#1f2933" text-anchor="start">DynamoDB table</text>
+</svg>

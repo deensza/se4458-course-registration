@@ -1,0 +1,13 @@
+{
+  "Name": "se4458-registration-registration-upload",
+  "Description": "Start the registration workflow when a JSON file is uploaded under incoming/",
+  "State": "ENABLED",
+  "EventPattern": {
+    "source": ["aws.s3"],
+    "detail-type": ["Object Created"],
+    "detail": {
+      "bucket": { "name": ["<RegistrationsBucket>"] },
+      "object": { "key": [{ "wildcard": "incoming/*.json" }] }
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "registrationId": "REG-1012",
+  "studentId": "STU-108",
+  "semester": "2026-FALL",
+  "courses": [
+    {
+      "courseId": "SE4910",
+      "sectionId": "01"
+    },
+    {
+      "courseId": "SE4458",
+      "sectionId": "02"
+    },
+    {
+      "courseId": "SE3355",
+      "sectionId": "02"
+    }
+  ]
+}
