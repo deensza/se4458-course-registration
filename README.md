@@ -130,7 +130,7 @@ turns throttling, connection errors and 5xx responses of AWS services into `Tran
 
 A Parallel state runs SummariseRequests and SummariseSections. StoreReport combines both results and
 writes `reports/<semester>/<scheduled time>.json`. Tasks have the same Retry settings; Catch ends in
-ReportFailed. Example: [local-sample-report.json](docs/test-results/local-sample-report.json).
+ReportFailed. Example: [aws-sample-report.json](docs/test-results/aws-sample-report.json).
 
 ## 4. Database design and selection
 
@@ -260,7 +260,7 @@ Requirements: an AWS account, AWS CLI v2, Python 3.12, and Bash (macOS, Linux or
 
 ```bash
 aws login                      # or: aws configure
-export AWS_DEFAULT_REGION=eu-west-1
+export AWS_DEFAULT_REGION=eu-north-1   # or another region that your account supports
 
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements-dev.txt
@@ -317,9 +317,10 @@ The repository contains no credentials. The AWS CLI keeps them outside the proje
 
 **Actual results**
 
-- [Local results](docs/test-results/local-results.md): run on a local AWS emulator (LocalStack). The emulator
+- **[AWS results](docs/test-results/aws-results.md)**: run on the deployed system in `eu-north-1`, including the start of
+  the reporting workflow by EventBridge Scheduler (T13). [Generated report](docs/test-results/aws-sample-report.json).
+- [Local results](docs/test-results/local-results.md): earlier run on a local AWS emulator (LocalStack). The emulator
   does not fire schedules, so T13 starts the reporting workflow from the script there.
-<!-- AWS-RESULTS -->
 
 Run the tests:
 
@@ -403,13 +404,14 @@ three courses per request, one request needs 28 transitions and 14 Lambda calls.
 
 | Component | Load | Default limit | Effect |
 |---|---|---|---|
-| Starting executions | 83/s | 300/s in Ireland, 150/s in most regions | Sufficient on average; peaks use the burst allowance |
-| **State transitions** | about 2,300/s | 5,000/s in Ireland, **800/s** in most regions | In an 800/s region the work takes about 29 minutes instead of 10 |
-| **Lambda concurrency** | about 1,170 calls/s; about 120 at once if a call takes 0.1 s | 1,000 per account, **much lower for new accounts** | A new account is throttled |
+| Starting executions | 83/s | 150/s after a burst of 800 | Sufficient on average; peaks use the burst allowance |
+| **State transitions** | about 2,300/s | **800/s** | The work takes about 29 minutes instead of 10 |
+| **Lambda concurrency** | about 1,170 calls/s; about 120 at once if a call takes 0.1 s | 1,000 per account, but **10 in the new account used here** | With 10, the calls alone take about 2 hours |
 | **Popular section** | Many updates of one item | See 9.2 | Conflicts and retries |
 
-This is why the deployment uses `eu-west-1` (Ireland). New AWS accounts start with lower limits for both state
-transitions and Lambda, so an increase should be requested before a real registration period. Throttled
+The limits are the defaults for `eu-north-1` (Stockholm), where the system is deployed. New AWS accounts start with
+lower limits, so an increase should be requested before a real registration period. Alternatively, a region such
+as `eu-west-1` (Ireland) allows 5,000 state transitions per second by default. Throttled
 Lambda calls are retried. Events that cannot start a workflow are retried by EventBridge for up to an hour and then go to
 the dead-letter queue. If retries are exhausted, the request is stored as `FAILED` and can be uploaded again.
 
@@ -439,7 +441,9 @@ the section full and rejects that course, while its other courses can still be a
 read the same old value. Each student therefore has one `TermLoads` item per semester with a `version`.
 `PlanEnrolment` reads the version before the enrolments, and `CommitEnrolment` succeeds only if it is unchanged. The second
 request fails this condition, reads the new total and rejects what no longer fits. The same version also
-prevents two simultaneous requests from creating a timetable conflict. Test X2 shows this.
+prevents two simultaneous requests from creating a timetable conflict. Test X2 confirms that the limit holds. In the
+local run the requests overlapped and one was evaluated again (37 transitions); in the AWS run they happened to be processed
+one after the other. The unit test `test_two_requests_of_one_student_cannot_exceed_the_limit` forces the overlap.
 
 **Failures in between.** If a transaction succeeds but its response is lost, the retry recognises the enrolments of its own
 `registrationId` and does not deduct again. If a later step fails permanently, uploading the same file again completes
