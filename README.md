@@ -372,7 +372,7 @@ Both workflows are **Standard**.
   operation failed.
 - **Cost:** Standard is charged per state transition. The three-course request T1 uses 28 transitions, so
   50,000 such requests use 1.4 million transitions, about 35 USD at 0.025 USD per 1,000. Express would be
-  much cheaper. For a few registration periods per year, traceability is worth the difference.
+  much cheaper. For a few registration periods per year, traceability is worth the difference. The full estimate is in [9.6](#96-cost-estimate).
 
 ### 9.2 Database selection
 
@@ -455,6 +455,32 @@ one after the other. The unit test `test_two_requests_of_one_student_cannot_exce
 **Failures in between.** If a transaction succeeds but its response is lost, the retry recognises the enrolments of its own
 `registrationId` and does not deduct again. If a later step fails permanently, uploading the same file again completes
 the request without a second deduction.
+
+### 9.6 Cost estimate
+
+The registration peak of 50,000 requests costs about **41 USD**, or less than 0.001 USD per request.
+
+| Service | One three-course request (T1) | Price | 50,000 requests |
+|---|---|---|---|
+| Step Functions (Standard) | 28 state transitions | 0.025 USD per 1,000 | 35.00 USD |
+| CloudWatch Logs | about 150 KB | 0.54 USD per GB | 4.07 USD |
+| DynamoDB (on-demand) | 30 write units, 17 read units | 0.67 and 0.1345 USD per million | 1.12 USD |
+| Lambda (arm64, 256 MB) | 14 calls of 0.1 s | 0.20 USD per million calls, 0.0000133 USD per GB-second | 0.37 USD |
+| S3 | 1 upload, 1 read | 0.005 and 0.0004 USD per 1,000 | 0.27 USD |
+| EventBridge | 1 event | 1.00 USD per million | 0.05 USD |
+| **Total** | | | **about 41 USD** |
+
+**Basis.** The prices are the public AWS list prices for `eu-north-1` in December 2026, without tax and free tiers.
+Transitions, Lambda calls and log size were measured in test T1 on AWS. The database units were counted from the
+operations in the code. In the AWS test run a call of a warm function was billed for about 0.03 s on average and a first call for 1.0 to
+1.6 s, so 0.1 s is an assumption that leaves room for some cold starts. This is a calculation, not a bill.
+
+- **The workflow is about 86% of the cost.** This is the price of the visual history explained in 9.1.
+- **Logs come second,** because the full input and output of every state is logged. Logging only errors would save most of it.
+- **Without requests there is almost no cost.** Lambda and on-demand tables have no hourly price, while an RDS instance
+  is paid for every hour it runs. Only stored data, the two alarms and the scheduled report remain.
+- **The schedule runs even without requests.** One report uses 5 transitions, so a report every 5 minutes costs about
+  1.10 USD per month in transitions. The schedule can be disabled with `scripts/schedule.sh DISABLED`.
 
 ## 10. Known limitations
 
