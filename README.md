@@ -3,7 +3,7 @@
 SE 4458 – Software for Large Scale Systems, Assignment 3 (Group B)
 Bermal Deniz Akkaya
 
-**Demonstration video:** _link to be added_
+**Demonstration video:** [Watch on Google Drive](https://drive.google.com/file/d/18TRDYsWu0GFOB-Sg2N7983NRGcsijKze/view?usp=sharing) (7 minutes, with captions)
 
 ## Contents
 
