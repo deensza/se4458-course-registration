@@ -285,6 +285,8 @@ Submit a request:
 
 ```bash
 aws s3 cp samples/T01-valid.json s3://<RegistrationsBucketName>/incoming/T01-valid.json
+# or, for one or more sample files:
+scripts/submit.sh T01-valid
 ```
 
 Stop the schedule, or delete everything including the stored data:
