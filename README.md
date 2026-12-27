@@ -96,13 +96,17 @@ Each function has its own IAM role, limited to the tables and actions it uses.
 | RouteClaimedRequest | Choice | Duplicate, invalid, resumed or new request |
 | CheckStudent | Parallel | CheckEligibility and CheckTuition |
 | IsStudentCleared | Choice | Reject the whole request or continue |
+| RejectInvalidRequest, RejectStudent | Pass | Prepare the reasons for PersistResult |
 | EvaluateCourses | Map | For each course, CheckPrerequisites and CheckSection in a nested Parallel |
 | PlanEnrolment | Task | Select the courses that can be taken together |
 | HasCoursesToEnrol | Choice | Skip the transaction if nothing is left |
 | CommitEnrolment | Task | One DynamoDB transaction |
+| CountConflict, CanReevaluate | Pass, Choice | Evaluate again if the data changed, at most 5 commit attempts |
 | PersistResult, SendNotification | Task | Store the result, then notify |
+| MarkNotificationFailed | Task (DynamoDB) | Store that only the notification failed |
 | RouteOutcome | Choice | Select the end state |
 | RegistrationApproved, RegistrationPartiallyApproved, RegistrationRejected, DuplicateIgnored | Succeed | Business outcomes |
+| RecordFailure | Task | Store the failed operation |
 | RegistrationFailed | Fail | Technical failure |
 
 A rejected request ends in a **Succeed** state because the system worked correctly. Only technical
@@ -170,7 +174,7 @@ Each entry gives the ambiguity, the decision, the reason, the implementation and
 - **Consequence:** One syntax error in one course rejects the whole file. Only one semester can be open at a time.
 
 ### 5.2 Is a request one operation, or are courses independent?
-- **Decision:** Courses are independent. Problems of the student (unknown, ineligible, unpaid tuition) reject everything.
+- **Decision:** Courses are independent. Problems of the student (unknown, ineligible, unpaid tuition) reject everything. A course or section that does not exist rejects only that course (`COURSE_NOT_FOUND`, `SECTION_NOT_FOUND`).
 - **Reason:** A student should not lose a seat in one course because another course is full.
 - **Implementation:** The Map state evaluates each course; `PersistResult` derives the overall status. All approved courses are saved in one transaction.
 - **Consequence:** A student may receive only part of the requested programme and must send a new request for alternatives.
@@ -256,7 +260,7 @@ Each entry gives the ambiguity, the decision, the reason, the implementation and
 
 ## 6. Deployment and configuration
 
-Requirements: an AWS account, AWS CLI v2, Python 3.12, and Bash (macOS, Linux or WSL).
+Requirements: an AWS account, AWS CLI v2 (`aws login` needs 2.32 or later), Python 3.12 or later, and Bash (macOS, Linux or WSL).
 
 ```bash
 aws login                      # or: aws configure
@@ -300,26 +304,26 @@ The repository contains no credentials. The AWS CLI keeps them outside the proje
 
 ## 7. Tests and results
 
-| Test | Input (`samples/`) | Expected result |
-|---|---|---|
-| T1 Valid request | `T01-valid` | `APPROVED`, 3 enrolments |
-| T2 Invalid or ineligible | `T02a`–`T02d` | `REJECTED`: inactive, unknown student, no courses, not JSON |
-| T3 Outstanding tuition | `T03` | `REJECTED`, `TUITION_OUTSTANDING` |
-| T4 Prerequisite missing | `T04` | SE4470 rejected, ELEC1001 approved |
-| T5 No capacity | `T05` | SE4490 rejected, ELEC1001 approved |
-| T6 Multiple courses | `T06` | 5 courses evaluated, 3 approved |
-| T7 Timetable conflict | `T07a`, `T07b` | Conflict within the request and with an enrolment |
-| T8 Credit limit | `T08` | Third course rejected at 12 of 12 credits |
-| T9 Temporary failure | `T09` | Two failures, retry, `APPROVED` |
-| T10 Permanent failure | `T10a`–`T10c` | `FAILED` and recorded; successful resubmission; notification failure |
-| T11 Duplicate | `T11a`, `T11b` | Counters unchanged |
-| T12 Counters | `T12` | Seats +1, credits +6 |
-| T13 Schedule | - | Report agrees with the database |
-| X1–X3 Additional | `X1a/b`, `X2a/b` | Last seat race, credit race, event filter |
+| Test | Input (`samples/`) | Expected result | Actual result on AWS |
+|---|---|---|---|
+| T1 Valid request | `T01-valid` | `APPROVED`, 3 enrolments | `APPROVED`, 3 enrolments |
+| T2 Invalid or ineligible | `T02a`–`T02d` | `REJECTED`: inactive, unknown student, no courses, not JSON | All four `REJECTED` with these reasons |
+| T3 Outstanding tuition | `T03` | `REJECTED`, `TUITION_OUTSTANDING` | `REJECTED`, `TUITION_OUTSTANDING` |
+| T4 Prerequisite missing | `T04` | SE4470 rejected, ELEC1001 approved | SE4470 `PREREQUISITE_NOT_SATISFIED`, ELEC1001 approved |
+| T5 No capacity | `T05` | SE4490 rejected, ELEC1001 approved | SE4490 `SECTION_FULL`, ELEC1001 approved |
+| T6 Multiple courses | `T06` | 5 courses evaluated, 3 approved | 5 evaluated, 3 approved |
+| T7 Timetable conflict | `T07a`, `T07b` | Conflict within the request and with an enrolment | `TIMETABLE_CONFLICT` in both cases |
+| T8 Credit limit | `T08` | Third course rejected at 12 of 12 credits | `CREDIT_LIMIT_EXCEEDED` for the third course |
+| T9 Temporary failure | `T09` | Two failures, retry, `APPROVED` | 2 × `TransientServiceError`, then `APPROVED` |
+| T10 Permanent failure | `T10a`–`T10c` | `FAILED` and recorded; successful resubmission; notification failure | `FAILED` at CheckSection; then `APPROVED`; notification `FAILED`, registration kept |
+| T11 Duplicate | `T11a`, `T11b` | Counters unchanged | `DuplicateIgnored`; `ALREADY_ENROLLED`; counters unchanged |
+| T12 Counters | `T12` | Seats +1, credits +6 | Seats 2 → 3, credits 0 → 6 |
+| T13 Schedule | - | Report agrees with the database | Started by EventBridge Scheduler; all numbers agree |
+| X1–X3 Additional | `X1a/b`, `X2a/b` | Last seat race, credit race, event filter | One approved and one `SECTION_FULL`; 8 of 8 credits; no execution started |
 
-**Actual results**
+**Detailed results** with every input, expected and actual value
 
-- **[AWS results](docs/test-results/aws-results.md)**: run on the deployed system in `eu-north-1`, including the start of
+- **[AWS results](docs/test-results/aws-results.md)**: 23 of 23 checks passed. Run on the deployed system in `eu-north-1`, including the start of
   the reporting workflow by EventBridge Scheduler (T13). [Generated report](docs/test-results/aws-sample-report.json).
 - [Local results](docs/test-results/local-results.md): earlier run on a local AWS emulator (LocalStack). The emulator
   does not fire schedules, so T13 starts the reporting workflow from the script there.
@@ -333,7 +337,8 @@ python tests/e2e/run_scenarios.py --environment aws
 ```
 
 The scenario runner only uploads files; EventBridge has to start the workflows. For T13 it waits for
-the next run of the schedule.
+the next run of the schedule, so the schedule must be enabled. The schedule of the deployed demonstration was
+disabled after the video was recorded (`scripts/schedule.sh ENABLED` turns it on again).
 
 ## 8. Monitoring
 
@@ -462,5 +467,6 @@ the request without a second deduction.
 - The files are trusted: the system does not check that the uploader is the named student. In production, uploads would go through an authenticated service.
 - The report passes all sections through Step Functions, whose limit is 256 KB. This is enough for roughly 1,000 sections per semester; more would require writing partial results to S3.
 - The report reads request counts from an index that can be slightly behind the table.
+- If a Lambda function times out or stays throttled after all retries, its error message does not name the operation. The request is stored with `failedOperation = UNKNOWN`, and the failed state must be read from the Step Functions execution.
 - The alarms have no notification target.
 - The system was not load tested. The figures in 9.4 are calculations based on published AWS quotas and measured transition counts.
